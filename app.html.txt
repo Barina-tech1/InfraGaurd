@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>InfraGuard app</title>
-<meta name="claude:search" content="InfraGuard mobile app interface for field inspectors. Bottom tab bar with Home, Structures, Inspect and Alerts screens. Shows a risk summary, ranked bridges and roads, a quick damage report form and alerts. Navy and amber look, similar to a field-service app.">
+<title>InfraGuard AI app</title>
+<meta name="claude:search" content="InfraGuard AI mobile app interface for field inspectors. Bottom tab bar with Home, Structures, Inspect and Alerts screens. Shows a risk summary, ranked bridges and roads, a quick damage report form and alerts. Navy and amber look, similar to a field-service app.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
@@ -50,7 +50,7 @@ input,select,textarea{width:100%;margin-top:5px;border:1px solid var(--ln);borde
 .msg{text-align:center;font-weight:600;font-size:14px;margin:10px 0 0;min-height:20px}
 .sheet{position:absolute;inset:0;background:#0008;display:none;align-items:flex-end;z-index:9}.sheet.on{display:flex}
 .sheet>div{background:var(--bg);width:100%;max-height:86%;overflow-y:auto;border-radius:24px 24px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px))}
-.rep{border-top:1px solid var(--ln);padding:10px 0;font-size:14px}.rep span{color:var(--mu)}
+.rep{border-top:1px solid var(--ln);padding:10px 0;font-size:14px}.rep span{color:var(--mu)}.evidence{display:block;width:100%;max-height:220px;object-fit:contain;background:var(--bg);border:1px solid var(--ln);border-radius:10px;margin:8px 0}.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.hint{font-size:12px;color:var(--mu);margin:-6px 0 12px}
 .empty{color:var(--mu);text-align:center;padding:24px 0}
 #rp{margin:0 0 14px;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.55 ui-monospace,Menlo,Consolas,monospace}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -73,7 +73,7 @@ input,select,textarea{width:100%;margin-top:5px;border:1px solid var(--ln);borde
 </head>
 <body>
 <div class="phone">
- <div class="splash" role="status" aria-label="Loading InfraGuard"><div class="mk"></div><h1>Welcome to InfraGuard</h1><p>Safer bridges and roads, one inspection at a time.</p><div class="ld"><i></i></div></div>
+ <div class="splash" role="status" aria-label="Loading InfraGuard AI"><div class="mk"></div><h1>Welcome to InfraGuard AI</h1><p>Safer bridges and roads, one inspection at a time.</p><div class="ld"><i></i></div></div>
  <div class="top"><small id="sub">Field inspection</small><h1 id="ttl">Home</h1></div>
  <div class="scr" id="scr"></div>
  <nav class="nav" id="nav" aria-label="Main"></nav>
@@ -95,8 +95,8 @@ const rcat=k=>k>=70?"HIGH":k>=40?"MEDIUM":k>0?"LOW":"NO DATA",cls=k=>({HIGH:"hi"
 const rec=p=>({HIGH:"Urgent professional inspection is recommended.",MEDIUM:"Professional inspection should be scheduled.",LOW:"Continue monitoring and schedule routine inspection."}[p]||"No damage reports available. Arrange a routine inspection.");
 const ranked=()=>[...S.b].sort((a,b)=>risk(b.id)-risk(a.id));
 function cmp(id){const a=reps(id).sort((x,y)=>y.id-x.id);if(a.length<2)return"Needs two reports to compare.";const d=score(a[0].sev)-score(a[1].sev);return d>0?"Severity rose since the last report.":d<0?"Severity fell since the last report.":"Severity unchanged since the last report."}
-function reportText(b){const id=b.id,t=reps(id).length,k=risk(id),L=["INFRAGUARD - INSPECTION REPORT","","ID: "+id,"Name: "+b.name,"Location: "+b.location,"Type: "+b.type,"","Reports: "+t,"Highest severity: "+prio(id),"Risk score: "+k+"/100 ("+rcat(k)+")","Trend: "+cmp(id).replace("last report","previous report"),"","DAMAGE RECORD"];
- if(!t)L.push("None recorded.");reps(id).forEach(r=>L.push("","#"+r.id+" "+r.date+" | "+r.type+" at "+r.loc,"Severity "+r.sev+", inspector "+r.ins,r.desc));
+function reportText(b){const id=b.id,t=reps(id).length,k=risk(id),L=["INFRAGUARD AI - INSPECTION REPORT","","ID: "+id,"Name: "+b.name,"Location: "+b.location,"Type: "+b.type,"","Reports: "+t,"Highest severity: "+prio(id),"Risk score: "+k+"/100 ("+rcat(k)+")","Trend: "+cmp(id).replace("last report","previous report"),"","DAMAGE RECORD"];
+ if(!t)L.push("None recorded.");reps(id).forEach(r=>L.push("","#"+r.id+" "+r.date+" | "+r.type+" at "+r.loc,"Severity "+r.sev+", inspector "+r.ins,r.desc+(String(r.img||"").startsWith("data:image/")?" | Photo evidence attached":" | No photo evidence")));
  L.push("","RECOMMENDATION",rec(prio(id)),"","Demonstration heuristic only. Not a certified safety assessment.");return L.join("\n")}
 const item=b=>{const k=risk(b.id);return `<button class="it ${cls(k)}" data-b="${b.id}"><b>${esc(b.name)}</b><em>${k}</em><span>${esc(b.category)} · ${esc(b.location)}</span></button>`};
 const ico={Home:'<path d="M3 11l9-8 9 8M5 10v10h14V10"/>',Structures:'<path d="M3 17h18M5 17V9a7 7 0 0 1 14 0v8M12 9v8"/>',Map:'<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/>',Inspect:'<path d="M12 5v14M5 12h14"/>',Alerts:'<path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 21h4"/>',Report:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/>'};
@@ -118,22 +118,36 @@ Inspect(){return `<form id="fm"><label>Structure<select name="b">${S.b.map(b=>`<
  <label>Inspector<input name="i" required value="${esc(localStorage.getItem?.("ig-ins")||"")}"></label>
  <label>Date<input name="d" type="date" value="${new Date().toISOString().slice(0,10)}" required></label>
  <label>Notes<textarea name="x" rows="3" required></textarea></label>
+ <label>Photo evidence (optional)<input name="photo" id="photo" type="file" accept="image/*"></label><p class="hint">Images are stored in this browser on this device. Maximum 2 MB.</p><img id="photoPreview" class="evidence" alt="Selected inspection photo preview" hidden>
  <button class="go">Save inspection</button><p class="msg" role="status">${msg}</p></form>`},
 Alerts(){const a=ranked().filter(b=>risk(b.id)>=40);return a.length?a.map(b=>`<div class="card ${cls(risk(b.id))}"><b>${esc(b.name)}</b> <span class="pill">${rcat(risk(b.id))}</span><div class="bar"><i style="width:${risk(b.id)}%"></i></div>${rec(prio(b.id))}</div>`).join(""):`<p class="empty">No alerts. Every structure is below medium risk.</p>`},
 Report(){return S.b.length?`<label>Structure<select id="rs">${S.b.map(b=>`<option value="${b.id}">#${b.id} ${esc(b.name)}</option>`).join("")}</select></label>
- <div class="card"><pre id="rp"></pre></div><button class="go" id="cp">Copy report</button>`:`<p class="empty">No structures yet. Register one first.</p>`}};
+ <div class="card"><pre id="rp"></pre></div><div class="actions"><button class="go" id="cp">Copy report</button><button class="go" id="csv">Export CSV</button></div><button class="go o" id="backup">Download data backup</button>`:`<p class="empty">No structures yet. Register one first.</p>`}};
 const sub={Home:"Field inspection",Structures:"Bridges and roads",Map:"Where structures are",Inspect:"New damage report",Alerts:"Needs action",Report:"Inspection report"};
+function downloadFile(name,content,type){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function draw(){$("#ttl").textContent=tab;$("#sub").textContent=sub[tab];$("#scr").innerHTML=T[tab]();$("#scr").scrollTop=0;if(tab==="Map")mapStart();
  $("#nav").innerHTML=Object.keys(T).map(t=>`<button data-t="${t}" ${t===tab?'aria-current="page"':""}><svg viewBox="0 0 24 24">${ico[t]}</svg>${t}</button>`).join("");
  const rs=$("#rs");if(rs){const show=()=>$("#rp").textContent=reportText(S.b.find(b=>b.id==rs.value));rs.onchange=show;show();
+  $("#csv").onclick=()=>{const rows=[["Structure ID","Structure","Category","Location","Risk score","Risk level","Report ID","Date","Damage type","Severity","Inspection location","Inspector","Notes","Photo evidence"]];
+   S.b.forEach(b=>{const rr=reps(b.id);if(!rr.length)rows.push([b.id,b.name,b.category,b.location,risk(b.id),rcat(risk(b.id)),"","","","","","","",""]);else rr.forEach(r=>rows.push([b.id,b.name,b.category,b.location,risk(b.id),rcat(risk(b.id)),r.id,r.date,r.type,r.sev,r.loc,r.ins,r.desc,String(r.img||"").startsWith("data:image/")?"Yes":"No"]))});
+   const csv=rows.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\\r\\n");downloadFile("infraguard-inspections.csv",csv,"text/csv;charset=utf-8")};
+  $("#backup").onclick=()=>downloadFile("infraguard-backup.json",JSON.stringify({version:1,exportedAt:new Date().toISOString(),data:S},null,2),"application/json");
   $("#cp").onclick=async e=>{const c=e.currentTarget;try{await navigator.clipboard.writeText($("#rp").textContent);c.textContent="Copied"}catch(x){const r=document.createRange();r.selectNodeContents($("#rp"));const s=getSelection();s.removeAllRanges();s.addRange(r);c.textContent="Selected"}setTimeout(()=>c.textContent="Copy report",1800)}}
- const f=$("#fm");if(f)f.onsubmit=e=>{e.preventDefault();const d=new FormData(f),bid=+d.get("b");if(!bid){msg="Register a structure first.";return draw()}
-  S.r.push({id:Math.max(0,...S.r.map(r=>r.id))+1,bid,date:d.get("d"),type:d.get("t"),loc:d.get("l").trim(),sev:sev.toUpperCase(),ins:d.get("i").trim(),desc:d.get("x").trim(),img:"No image"});save();
-  try{localStorage.setItem("ig-ins",d.get("i").trim())}catch(x){}msg="Saved. Risk scores are updated.";const b=bid;draw();setTimeout(()=>{tab="Structures";draw();open(b)},700)}}
+ const f=$("#fm");if(f){
+  const photoInput=$("#photo"),preview=$("#photoPreview");
+  if(photoInput)photoInput.onchange=()=>{const file=photoInput.files[0];if(!file){preview.hidden=true;return}
+   if(!file.type.startsWith("image/")||file.size>2*1024*1024){photoInput.value="";preview.hidden=true;msg="Choose an image smaller than 2 MB.";draw();return}
+   const reader=new FileReader();reader.onload=()=>{preview.src=reader.result;preview.hidden=false};reader.readAsDataURL(file)};
+  f.onsubmit=async e=>{e.preventDefault();const d=new FormData(f),bid=+d.get("b");if(!bid){msg="Register a structure first.";return draw()}
+  let photo="";const file=d.get("photo");
+  if(file&&file.size){if(!file.type.startsWith("image/")||file.size>2*1024*1024){msg="Choose an image smaller than 2 MB.";return draw()}
+   photo=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file)})}
+  S.r.push({id:Math.max(0,...S.r.map(r=>r.id))+1,bid,date:d.get("d"),type:d.get("t"),loc:d.get("l").trim(),sev:sev.toUpperCase(),ins:d.get("i").trim(),desc:d.get("x").trim(),img:photo||"No image"});save();
+  try{localStorage.setItem("ig-ins",d.get("i").trim())}catch(x){}msg="Saved. Risk scores are updated.";const b=bid;draw();setTimeout(()=>{tab="Structures";draw();open(b)},700)}}}
 function open(id){const b=S.b.find(x=>x.id===id),k=risk(id);$("#shb").innerHTML=`<div class="${cls(k)}"><h3 style="font-size:20px">${esc(b.name)}</h3><span style="color:var(--mu)">${esc(b.category)} #${b.id} · ${esc(b.location)} · ${esc(b.type)}</span>
  <div class="bar"><i style="width:${k}%"></i></div><span class="pill">${rcat(k)} · ${k}/100</span>
  <p><b>Recommendation.</b> ${rec(prio(id))}</p><p style="color:var(--mu)">${cmp(id)}</p>
- ${reps(id).sort((x,y)=>y.id-x.id).map(r=>`<div class="rep"><b>${esc(r.type)}</b> · ${esc(r.sev)}<br>${esc(r.loc)}. ${esc(r.desc)}<br><span>${esc(r.date)} · ${esc(r.ins)}</span></div>`).join("")||`<p class="empty">No reports yet.</p>`}
+ ${reps(id).sort((x,y)=>y.id-x.id).map(r=>`<div class="rep"><b>${esc(r.type)}</b> · ${esc(r.sev)}<br>${esc(r.loc)}. ${esc(r.desc)}<br><span>${esc(r.date)} · ${esc(r.ins)}</span>${String(r.img||"").startsWith("data:image/")?`<img class="evidence" src="${r.img}" alt="Inspection evidence photo">`:``}</div>`).join("")||`<p class="empty">No reports yet.</p>`}
  <button class="go" data-ins="${id}">Add inspection</button><button class="go o" data-x="1">Close</button></div>`;$("#sh").classList.add("on")}
 function reg(){$("#shb").innerHTML=`<form id="rf"><h3 style="font-size:20px;margin-bottom:12px">Register structure</h3>
  <label>Type<select name="c"><option>Bridge</option><option>Road</option></select></label><label>ID<input name="id" type="number" min="1" required></label><label>Name<input name="n" required></label><label>Global location (country)<input name="g" required placeholder="e.g. Pakistan"></label><label>Province<input name="p" required placeholder="e.g. Punjab"></label><label>Area location<input name="l" required placeholder="e.g. Saddar, Rawalpindi"></label>
@@ -145,7 +159,7 @@ function reg(){$("#shb").innerHTML=`<form id="rf"><h3 style="font-size:20px;marg
   S.b.push({id,category:f.get("c"),name:f.get("n").trim(),country:f.get("g").trim(),province:f.get("p").trim(),area:f.get("l").trim(),location:["l","p","g"].map(x=>f.get(x).trim()).join(", "),type:"Not recorded",lat:la,lon:lo});save();$("#sh").classList.remove("on");draw()}}
 /* ---------- map: full Google Maps with a key, otherwise a basic Google map. Same engine as the website ---------- */
 const GK="infraguard-gmaps-key",MCOL={HIGH:"#d92d20",MEDIUM:"#e08a00",LOW:"#1a8f5a","NO DATA":"#6b7686"},ZM={Global:3,Province:8,Area:15};
-const hasPos=b=>b.lat||b.lon;
+const hasPos=b=>Number.isFinite(+b.lat)&&Number.isFinite(+b.lon)&&(+b.lat!==0||+b.lon!==0)&&Math.abs(+b.lat)<=90&&Math.abs(+b.lon)<=180;
 const lsGet=k=>{try{return localStorage.getItem(k)||""}catch(e){return ""}};
 const loadJS=src=>new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.async=true;s.onload=ok;s.onerror=()=>no(new Error("load failed"));document.head.append(s)});
 function gLoad(key){if(window.google&&google.maps&&google.maps.importLibrary)return Promise.resolve();
